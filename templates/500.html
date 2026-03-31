@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}500 - Server Error{% endblock %}
+
+{% block content %}
+<div class="error-page">
+    <div class="error-container">
+        <h1 class="error-code">500</h1>
+        <h2>Server Error</h2>
+        <p>Something went wrong on our end. We're working to fix it.</p>
+        <a href="{{ url_for('index') }}" class="btn btn-primary">Go Home</a>
+    </div>
+</div>
+
+<style>
+.error-page {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 60vh;
+    padding: 40px 20px;
+}
+
+.error-container {
+    text-align: center;
+}
+
+.error-code {
+    font-size: 96px;
+    font-weight: 700;
+    color: var(--danger-color);
+    margin: 0;
+}
+
+.error-container h2 {
+    font-size: 32px;
+    margin: 20px 0 10px 0;
+}
+
+.error-container p {
+    font-size: 16px;
+    color: var(--text-secondary);
+    margin-bottom: 30px;
+}
+</style>
+{% endblock %}

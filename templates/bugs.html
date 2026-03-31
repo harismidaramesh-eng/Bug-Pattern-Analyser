@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+
+{% block title %}Bug List - Bug Pattern Analyzer{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Bug Reports</h1>
+    <p>View and manage all submitted bug reports</p>
+</div>
+
+<div class="container">
+    <div class="filters-section">
+        <h3>Filter Bugs</h3>
+        <form method="GET" class="filters-form">
+            <div class="filter-group">
+                <label for="module">Module:</label>
+                <select name="module" id="module" onchange="this.form.submit()">
+                    <option value="">All Modules</option>
+                    {% for mod in modules %}
+                        <option value="{{ mod }}" {% if selected_module == mod %}selected{% endif %}>{{ mod }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="severity">Severity:</label>
+                <select name="severity" id="severity" onchange="this.form.submit()">
+                    <option value="">All Levels</option>
+                    {% for sev in severities %}
+                        <option value="{{ sev }}" {% if selected_severity == sev %}selected{% endif %}>{{ sev }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <a href="{{ url_for('bugs_list') }}" class="btn btn-secondary">Clear Filters</a>
+        </form>
+    </div>
+
+    <div class="bugs-stats">
+        <div class="stat-box">
+            <h4>Total Bugs</h4>
+            <p class="stat-value">{{ total_bugs }}</p>
+        </div>
+        <div class="stat-box">
+            <h4>Showing</h4>
+            <p class="stat-value">{{ bugs|length }}</p>
+        </div>
+    </div>
+
+    {% if bugs %}
+        <div class="bugs-table-wrapper">
+            <table class="bugs-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>Description</th>
+                        <th>Module</th>
+                        <th>Severity</th>
+                        <th>Submitted</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for bug in bugs %}
+                        <tr class="bug-row severity-{{ bug.severity.lower() }}">
+                            <td class="bug-id">#{{ bug.id }}</td>
+                            <td class="bug-title">{{ bug.title }}</td>
+                            <td class="bug-description">{{ bug.description[:100] }}{% if bug.description|length > 100 %}...{% endif %}</td>
+                            <td>
+                                <span class="badge badge-module">{{ bug.module }}</span>
+                            </td>
+                            <td>
+                                <span class="badge badge-severity-{{ bug.severity.lower() }}">
+                                    {{ bug.severity }}
+                                </span>
+                            </td>
+                            <td class="bug-date">{{ bug.timestamp[:10] }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>📭 No Bugs Found</h3>
+            <p>{% if selected_module or selected_severity %}No bugs match your filters. Try adjusting them.{% else %}No bug reports yet. Be the first to report one!{% endif %}</p>
+            <a href="{{ url_for('index') }}" class="btn btn-primary">Report a Bug</a>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.filters-section {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 30px;
+}
+
+.filters-form {
+    display: flex;
+    gap: 20px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.filter-group label {
+    font-weight: 600;
+    font-size: 14px;
+    color: #333;
+}
+
+.filter-group select {
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.bugs-stats {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.stat-box {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 8px;
+    text-align: center;
+    flex: 1;
+    max-width: 200px;
+}
+
+.stat-box h4 {
+    margin: 0;
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+.stat-value {
+    margin: 10px 0 0 0;
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.bugs-table-wrapper {
+    overflow-x: auto;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.bugs-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.bugs-table thead {
+    background: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+}
+
+.bugs-table th {
+    padding: 15px;
+    text-align: left;
+    font-weight: 600;
+    color: #333;
+}
+
+.bugs-table td {
+    padding: 15px;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.bug-row:hover {
+    background: #f8f9fa;
+}
+
+.bug-id {
+    font-weight: 600;
+    color: #667eea;
+}
+
+.bug-title {
+    font-weight: 500;
+}
+
+.bug-description {
+    color: #666;
+    font-size: 14px;
+}
+
+.bug-date {
+    color: #999;
+    font-size: 14px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.badge-module {
+    background: #e7f3ff;
+    color: #0050b3;
+}
+
+.badge-severity-low {
+    background: #f6ffed;
+    color: #274e00;
+}
+
+.badge-severity-medium {
+    background: #fff7e6;
+    color: #ad6800;
+}
+
+.badge-severity-high {
+    background: #fff1f0;
+    color: #820000;
+}
+
+.severity-high {
+    border-left: 4px solid #ff4d4f;
+}
+
+.severity-medium {
+    border-left: 4px solid #faad14;
+}
+
+.severity-low {
+    border-left: 4px solid #52c41a;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.empty-state h3 {
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.empty-state p {
+    color: #666;
+    margin-bottom: 20px;
+}
+</style>
+{% endblock %}

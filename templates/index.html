@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Report Bug - Bug Pattern Analyzer{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Report a Bug</h1>
+    <p>Help us improve by reporting issues you encounter</p>
+</div>
+
+<div class="container">
+    <div class="form-container">
+        <form id="bugForm" method="POST" action="{{ url_for('submit_bug') }}">
+            <div class="form-group">
+                <label for="title">Bug Title *</label>
+                <input 
+                    type="text" 
+                    id="title" 
+                    name="title" 
+                    placeholder="Brief title of the bug"
+                    class="form-control"
+                    required
+                >
+                <small>Be concise and descriptive</small>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description *</label>
+                <textarea 
+                    id="description" 
+                    name="description" 
+                    placeholder="Detailed description of the bug&#10;Include steps to reproduce, expected behavior, and actual behavior"
+                    class="form-control"
+                    rows="6"
+                    required
+                ></textarea>
+                <small>Provide as much detail as possible for faster resolution</small>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="module">Module (Optional)</label>
+                    <select id="module" name="module" class="form-control">
+                        <option value="auto">Auto-Detect</option>
+                        <option value="UI">UI</option>
+                        <option value="Backend">Backend</option>
+                        <option value="Database">Database</option>
+                        <option value="API">API</option>
+                        <option value="General">General</option>
+                    </select>
+                    <small>System will auto-detect if not specified</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="severity">Severity (Optional)</label>
+                    <select id="severity" name="severity" class="form-control">
+                        <option value="auto">Auto-Detect</option>
+                        <option value="Low">Low</option>
+                        <option value="Medium">Medium</option>
+                        <option value="High">High</option>
+                    </select>
+                    <small>System will suggest based on description</small>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Submit Bug Report</button>
+                <button type="reset" class="btn btn-secondary">Clear Form</button>
+            </div>
+        </form>
+
+        <div id="successMessage" class="alert alert-success" style="display: none;">
+            <strong>Success!</strong> <span id="successText"></span>
+        </div>
+
+        <div id="errorMessage" class="alert alert-danger" style="display: none;">
+            <strong>Error!</strong> <span id="errorText"></span>
+        </div>
+    </div>
+
+    <div class="info-box">
+        <h3>💡 Tips for Better Bug Reports</h3>
+        <ul>
+            <li><strong>Be Specific:</strong> Don't say "it doesn't work", explain what exactly is broken</li>
+            <li><strong>Include Steps:</strong> Tell us how to reproduce the issue</li>
+            <li><strong>Expected vs Actual:</strong> Show what should happen vs what actually happens</li>
+            <li><strong>Environment:</strong> Mention browser, OS, or relevant context</li>
+            <li><strong>Attachments:</strong> Screenshots or logs help a lot!</li>
+        </ul>
+    </div>
+</div>
+
+<script>
+document.getElementById('bugForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const formData = new FormData(document.getElementById('bugForm'));
+    
+    try {
+        const response = await fetch('{{ url_for("submit_bug") }}', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            document.getElementById('successText').textContent = data.message;
+            document.getElementById('successMessage').style.display = 'block';
+            document.getElementById('errorMessage').style.display = 'none';
+            document.getElementById('bugForm').reset();
+            
+            // Hide success message after 5 seconds
+            setTimeout(() => {
+                document.getElementById('successMessage').style.display = 'none';
+            }, 5000);
+        } else {
+            document.getElementById('errorText').textContent = data.message;
+            document.getElementById('errorMessage').style.display = 'block';
+            document.getElementById('successMessage').style.display = 'none';
+        }
+    } catch (error) {
+        document.getElementById('errorText').textContent = 'An error occurred. Please try again.';
+        document.getElementById('errorMessage').style.display = 'block';
+        console.error('Error:', error);
+    }
+});
+</script>
+{% endblock %}

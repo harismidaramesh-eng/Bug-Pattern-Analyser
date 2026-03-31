@@ -1,0 +1,301 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Bug Pattern Analyzer{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Analytics Dashboard</h1>
+    <p>Track bug patterns and trends over time</p>
+</div>
+
+<div class="container">
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">🔴</div>
+            <div class="stat-content">
+                <h3>Total Bugs</h3>
+                <p class="stat-number">{{ total_bugs }}</p>
+            </div>
+        </div>
+
+        <div class="stat-card high">
+            <div class="stat-icon">🚨</div>
+            <div class="stat-content">
+                <h3>High Severity</h3>
+                <p class="stat-number">{{ high_severity }}</p>
+            </div>
+        </div>
+
+        <div class="stat-card medium">
+            <div class="stat-icon">⚠️</div>
+            <div class="stat-content">
+                <h3>Medium Severity</h3>
+                <p class="stat-number">{{ medium_severity }}</p>
+            </div>
+        </div>
+
+        <div class="stat-card low">
+            <div class="stat-icon">ℹ️</div>
+            <div class="stat-content">
+                <h3>Low Severity</h3>
+                <p class="stat-number">{{ low_severity }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Grid -->
+    <div class="charts-grid">
+        <!-- Module Distribution Chart -->
+        <div class="chart-container">
+            <h3>Bugs by Module</h3>
+            <canvas id="moduleChart"></canvas>
+        </div>
+
+        <!-- Severity Distribution Chart -->
+        <div class="chart-container">
+            <h3>Bugs by Severity</h3>
+            <canvas id="severityChart"></canvas>
+        </div>
+
+        <!-- Trends Chart -->
+        <div class="chart-container wide">
+            <h3>Bug Trends Over Time (Last 30 Days)</h3>
+            <canvas id="trendsChart"></canvas>
+        </div>
+
+        <!-- Common Keywords Chart -->
+        <div class="chart-container wide">
+            <h3>Top Recurring Keywords</h3>
+            <canvas id="commonBugsChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<script>
+// Data from backend
+const moduleLabels = {{ module_labels | safe }};
+const moduleValues = {{ module_values | safe }};
+const severityLabels = {{ severity_labels | safe }};
+const severityValues = {{ severity_values | safe }};
+const trendLabels = {{ trend_labels | safe }};
+const trendValues = {{ trend_values | safe }};
+const commonBugLabels = {{ common_bug_labels | safe }};
+const commonBugCounts = {{ common_bug_counts | safe }};
+
+const colors = {
+    primary: '#667eea',
+    success: '#52c41a',
+    warning: '#faad14',
+    danger: '#ff4d4f',
+    info: '#1890ff'
+};
+
+const chartColors = ['#667eea', '#764ba2', '#f093fb', '#4facfe', '#00f2fe', '#43e97b', '#fa709a'];
+
+// Module Chart
+const moduleCtx = document.getElementById('moduleChart').getContext('2d');
+new Chart(moduleCtx, {
+    type: 'bar',
+    data: {
+        labels: moduleLabels.length > 0 ? moduleLabels : ['No Data'],
+        datasets: [{
+            label: 'Number of Bugs',
+            data: moduleValues.length > 0 ? moduleValues : [0],
+            backgroundColor: chartColors.slice(0, moduleLabels.length),
+            borderRadius: 6,
+            borderSkipped: false
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+            legend: { display: false }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: { stepSize: 1 }
+            }
+        }
+    }
+});
+
+// Severity Chart
+const severityCtx = document.getElementById('severityChart').getContext('2d');
+new Chart(severityCtx, {
+    type: 'doughnut',
+    data: {
+        labels: severityLabels,
+        datasets: [{
+            data: severityValues,
+            backgroundColor: ['#52c41a', '#faad14', '#ff4d4f']
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+
+// Trends Chart
+const trendsCtx = document.getElementById('trendsChart').getContext('2d');
+new Chart(trendsCtx, {
+    type: 'line',
+    data: {
+        labels: trendLabels,
+        datasets: [{
+            label: 'Bugs Submitted',
+            data: trendValues,
+            borderColor: colors.primary,
+            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+            borderWidth: 2,
+            fill: true,
+            tension: 0.4,
+            pointRadius: 4,
+            pointBackgroundColor: colors.primary,
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+            legend: { display: true }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: { stepSize: 1 }
+            }
+        }
+    }
+});
+
+// Common Bugs Chart
+const commonBugsCtx = document.getElementById('commonBugsChart').getContext('2d');
+new Chart(commonBugsCtx, {
+    type: 'bar',
+    data: {
+        labels: commonBugLabels.length > 0 ? commonBugLabels : ['No Data'],
+        datasets: [{
+            label: 'Frequency',
+            data: commonBugCounts.length > 0 ? commonBugCounts : [0],
+            backgroundColor: colors.info,
+            borderRadius: 6,
+            borderSkipped: false
+        }]
+    },
+    options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+            legend: { display: false }
+        },
+        scales: {
+            x: {
+                beginAtZero: true,
+                ticks: { stepSize: 1 }
+            }
+        }
+    }
+});
+</script>
+
+<style>
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 40px;
+}
+
+.stat-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 25px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.stat-card.high {
+    background: linear-gradient(135deg, #ff4d4f 0%, #ff7875 100%);
+}
+
+.stat-card.medium {
+    background: linear-gradient(135deg, #faad14 0%, #ffc53d 100%);
+}
+
+.stat-card.low {
+    background: linear-gradient(135deg, #52c41a 0%, #95de64 100%);
+}
+
+.stat-icon {
+    font-size: 36px;
+}
+
+.stat-content h3 {
+    margin: 0;
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+.stat-number {
+    margin: 10px 0 0 0;
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 30px;
+}
+
+.chart-container {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.chart-container.wide {
+    grid-column: 1 / -1;
+}
+
+.chart-container h3 {
+    margin: 0 0 20px 0;
+    color: #333;
+    font-size: 18px;
+}
+
+.chart-container canvas {
+    max-height: 400px;
+}
+
+@media (max-width: 768px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .chart-container.wide {
+        grid-column: 1;
+    }
+}
+</style>
+{% endblock %}
